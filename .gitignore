@@ -34,3 +34,6 @@ Thumbs.db
 
 # Documentation & Specification binary files
 *.pdf
+
+# TypeScript build info
+*.tsbuildinfo
