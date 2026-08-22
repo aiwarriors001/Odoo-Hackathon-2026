@@ -244,7 +244,7 @@ export default function SignUpForm({ onToggleView }) {
             <RefreshCw size={14} /> Auto-Generate
           </button>
         </div>
-        <div className="input-group">
+        <div className="input-group" style={{ position: 'relative' }}>
           <input 
             type={showPassword ? "text" : "password"} 
             name="password"
@@ -253,11 +253,24 @@ export default function SignUpForm({ onToggleView }) {
             value={formData.password}
             onChange={handleChange}
             required
+            style={{ paddingRight: '2.75rem' }}
           />
           <button 
             type="button" 
-            className="input-icon password-toggle"
             onClick={() => setShowPassword(!showPassword)}
+            style={{
+              position: 'absolute',
+              right: '0.75rem',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text-secondary, #6b7280)',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0'
+            }}
           >
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
@@ -265,22 +278,37 @@ export default function SignUpForm({ onToggleView }) {
 
         <div className="input-group">
           <label className="input-label">Confirm Password</label>
-          <input 
-            type={showConfirmPassword ? "text" : "password"} 
-            name="confirmPassword"
-            className="input-field" 
-            placeholder="Confirm password" 
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            required
-          />
-          <button 
-            type="button" 
-            className="input-icon password-toggle"
-            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-          >
-            {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+          <div style={{ position: 'relative' }}>
+            <input 
+              type={showConfirmPassword ? "text" : "password"} 
+              name="confirmPassword"
+              className="input-field" 
+              placeholder="Confirm password" 
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              required
+              style={{ paddingRight: '2.75rem' }}
+            />
+            <button 
+              type="button" 
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              style={{
+                position: 'absolute',
+                right: '0.75rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--text-secondary, #6b7280)',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '0'
+              }}
+            >
+              {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
         </div>
 
         <button type="submit" className="btn-primary" style={{ backgroundColor: 'var(--primary-color)' }} disabled={loading}>
