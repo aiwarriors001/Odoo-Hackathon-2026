@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LogOut, Users, Clock, BarChart2, Shield } from 'lucide-react';
 import HRTimeOff from './timeoff/HRTimeOff';
+import EmployeesList from './EmployeesList';
 
 export default function HRDashboard({ employee, onLogout }) {
   const [activeTab, setActiveTab] = useState('timeoff');
@@ -89,13 +90,7 @@ export default function HRDashboard({ employee, onLogout }) {
       <main className="dashboard-content">
         {activeTab === 'timeoff' && <HRTimeOff />}
 
-        {activeTab === 'employees' && (
-          <div className="panel" style={{ padding: '3rem', textAlign: 'center' }}>
-            <p style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>👥</p>
-            <p style={{ fontWeight: 700, fontSize: '1rem', color: '#1A1A1A' }}>Employees Module</p>
-            <p style={{ color: '#6B7280', fontSize: '0.875rem', marginTop: '0.25rem' }}>Coming soon — Employee directory and onboarding.</p>
-          </div>
-        )}
+        {activeTab === 'employees' && <EmployeesList />}
 
         {activeTab === 'attendances' && (
           <div className="panel" style={{ padding: '3rem', textAlign: 'center' }}>
