@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Employee, WorkStatus } from '../types/employee';
+import { Employee, WorkStatus, EmployeeProfileDetails } from '../types/employee';
 import { AttendanceRecord, TodayAttendanceState } from '../types/attendance';
 import { LeaveRequest, LeaveQuota } from '../types/leave';
 import { ActivityNotification } from '../types/notification';
@@ -45,6 +45,8 @@ interface HRMSContextType {
   approveLeave: (leaveId: string, comment?: string) => void;
   rejectLeave: (leaveId: string, comment?: string) => void;
   addNewEmployee: (data: Partial<Employee>) => void;
+  updateEmployeeSalary: (employeeId: string, monthlyWage: number) => void;
+  updateEmployeeProfile: (employeeId: string, details: Partial<EmployeeProfileDetails>) => void;
   markNotificationRead: (id: string) => void;
 }
 
@@ -395,6 +397,35 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setEmployees(prev => [newEmp, ...prev]);
   };
 
+  const updateEmployeeSalary = (empId: string, monthlyWage: number) => {
+    const newStructure = calculateSalaryStructure(monthlyWage);
+    setEmployees(prev =>
+      prev.map(emp =>
+        emp.id === empId || emp.employeeId === empId
+          ? { ...emp, salary: newStructure }
+          : emp
+      )
+    );
+    if (selectedEmployee && (selectedEmployee.id === empId || selectedEmployee.employeeId === empId)) {
+      setSelectedEmployee(prev => (prev ? { ...prev, salary: newStructure } : null));
+    }
+  };
+
+  const updateEmployeeProfile = (empId: string, details: Partial<EmployeeProfileDetails>) => {
+    setEmployees(prev =>
+      prev.map(emp =>
+        emp.id === empId || emp.employeeId === empId
+          ? { ...emp, profileDetails: { ...emp.profileDetails, ...details } }
+          : emp
+      )
+    );
+    if (selectedEmployee && (selectedEmployee.id === empId || selectedEmployee.employeeId === empId)) {
+      setSelectedEmployee(prev =>
+        prev ? { ...prev, profileDetails: { ...prev.profileDetails, ...details } } : null
+      );
+    }
+  };
+
   const markNotificationRead = (id: string) => {
     setNotifications(prev =>
       prev.map(n => (n.id === id ? { ...n, read: true } : n))
@@ -426,6 +457,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         approveLeave,
         rejectLeave,
         addNewEmployee,
+        updateEmployeeSalary,
+        updateEmployeeProfile,
         markNotificationRead,
       }}
     >

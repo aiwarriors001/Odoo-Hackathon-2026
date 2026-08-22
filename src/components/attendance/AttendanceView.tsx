@@ -1,203 +1,159 @@
 import React, { useState } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatDateWireframe } from '../../utils/dateUtils';
-import {
-  Clock,
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  Search,
-  CheckCircle2,
-  Plane,
-  XCircle,
-  Clock3,
-} from 'lucide-react';
+import { Clock, ChevronLeft, ChevronRight, Search, CheckCircle2 } from 'lucide-react';
 
 export const AttendanceView: React.FC = () => {
-  const { attendanceRecords, employees } = useHRMS();
-  const { currentUser, isAdmin } = useAuth();
+  const { attendanceRecords, todayAttendance, employees } = useHRMS();
+  const { isAdmin, currentUser } = useAuth();
+  const [selectedDate, setSelectedDate] = useState('2026-08-22');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
 
-  // Role-based filtering: Employee sees only their own; Admin sees all
-  const accessibleRecords = isAdmin
+  // Role-based data isolation
+  const records = isAdmin
     ? attendanceRecords
     : attendanceRecords.filter(r => r.employeeId === currentUser.employeeId);
 
-  const filteredRecords = accessibleRecords.filter(r => {
-    if (!searchQuery) return true;
+  const filteredRecords = records.filter(r => {
     const q = searchQuery.toLowerCase();
     return (
+      !q ||
       r.employeeName.toLowerCase().includes(q) ||
       r.employeeId.toLowerCase().includes(q) ||
       r.date.includes(q)
     );
   });
 
-  // Calculate employee metrics
-  const totalDays = 22;
-  const presentDays = accessibleRecords.filter(r => r.status === 'present').length;
-  const leaveDays = accessibleRecords.filter(r => r.status === 'leave').length;
+  const presentCount = filteredRecords.filter(r => r.status === 'present').length;
+  const leaveCount = filteredRecords.filter(r => r.status === 'leave').length;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-200">
-      {/* Attendance Header & Date Navigation (Wireframe Row 4 Style) */}
-      <div className="bg-[#1A1A20] border border-[#2B2B38] rounded-2xl p-5 shadow-sm space-y-4">
+      {/* Header & Date Selector (Excalidraw Wireframe Style) */}
+      <div className="bg-white dark:bg-[#16171E] border border-slate-200 dark:border-[#272834] rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-950/40 text-emerald-400 border border-emerald-800/40">
+            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Attendance Management</h2>
-              <p className="text-xs text-slate-400">
-                {isAdmin
-                  ? 'Organizational workforce presence logs & shift durations'
-                  : 'Your personal attendance records & working hours'}
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Attendance Management</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                {isAdmin ? 'Organizational workforce presence logs & shift durations' : 'Your personal workday attendance and time tracking logs'}
               </p>
             </div>
           </div>
 
-          {/* Admin Search Bar if in Admin mode */}
+          {/* Search */}
           {isAdmin && (
-            <div className="relative w-full md:w-72">
+            <div className="relative max-w-xs w-full">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                placeholder="Search by name, ID or date..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by name, ID or date..."
-                className="w-full bg-[#121216] border border-[#2E2E38] text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#714B67]"
+                className="w-full bg-slate-50 dark:bg-[#111216] border border-slate-200 dark:border-[#272834] focus:border-[#714B67] rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
               />
             </div>
           )}
         </div>
 
-        {/* Date Navigator Bar & Summary Metrics (Wireframe Exact Layout) */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3 border-t border-[#262632]">
-          {/* Controls: [<-] [->] [Date v] [Day] */}
+        {/* Date Navigator Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-[#222430]">
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-[#141418] border border-[#282834] rounded-lg p-0.5">
+            <div className="flex items-center bg-slate-100 dark:bg-[#111216] border border-slate-200 dark:border-[#242632] rounded-xl p-0.5">
               <button
-                onClick={() => {
-                  const d = new Date(selectedDate);
-                  d.setDate(d.getDate() - 1);
-                  setSelectedDate(d.toISOString().split('T')[0]);
-                }}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-[#22222C] rounded transition-colors"
+                onClick={() => setSelectedDate('2026-08-21')}
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-[#252632]"
                 title="Previous Day"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
-                onClick={() => {
-                  const d = new Date(selectedDate);
-                  d.setDate(d.getDate() + 1);
-                  setSelectedDate(d.toISOString().split('T')[0]);
-                }}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-[#22222C] rounded transition-colors"
+                onClick={() => setSelectedDate('2026-08-22')}
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-[#252632]"
                 title="Next Day"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 bg-[#141418] border border-[#282834] px-3 py-1.5 rounded-lg text-xs font-semibold text-white">
-              <Calendar className="w-3.5 h-3.5 text-[#D8B4D1]" />
-              <span>{formatDateWireframe(new Date(selectedDate))}</span>
+            <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#111216] border border-slate-200 dark:border-[#242632] px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200">
+              <span>📅 {selectedDate === '2026-08-22' ? '22, August 2026' : '21, August 2026'}</span>
             </div>
 
-            <span className="px-2.5 py-1 rounded-lg bg-[#242430] border border-[#3A3A4C] text-[11px] font-bold text-slate-300">
+            <span className="px-2.5 py-1 rounded-lg bg-[#714B67]/10 dark:bg-[#875A7B]/20 text-[#714B67] dark:text-[#D8B4D1] text-xs font-bold border border-[#714B67]/20 dark:border-[#875A7B]/30">
               Day View
             </span>
           </div>
 
-          {/* Metric Summary Counters (Wireframe Pills) */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-[#141418] border border-[#282834] px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
-              <span className="text-slate-400">Present:</span>
-              <span className="font-bold text-emerald-400">{presentDays}</span>
-            </div>
-            <div className="bg-[#141418] border border-[#282834] px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
-              <span className="text-slate-400">Leaves:</span>
-              <span className="font-bold text-sky-400">{leaveDays}</span>
-            </div>
-            <div className="bg-[#141418] border border-[#282834] px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
-              <span className="text-slate-400">Working Days:</span>
-              <span className="font-bold text-slate-200">{totalDays}</span>
-            </div>
+          {/* Quick Attendance Counters */}
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <span className="px-2.5 py-1 bg-slate-100 dark:bg-[#111216] rounded-xl border border-slate-200 dark:border-[#242632] text-slate-600 dark:text-slate-300">
+              Present: <strong className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">{presentCount}</strong>
+            </span>
+            <span className="px-2.5 py-1 bg-slate-100 dark:bg-[#111216] rounded-xl border border-slate-200 dark:border-[#242632] text-slate-600 dark:text-slate-300">
+              Leaves: <strong className="text-sky-700 dark:text-sky-400 font-mono font-bold">{leaveCount}</strong>
+            </span>
+            <span className="px-2.5 py-1 bg-slate-100 dark:bg-[#111216] rounded-xl border border-slate-200 dark:border-[#242632] text-slate-600 dark:text-slate-300">
+              Working Days: <strong className="text-slate-900 dark:text-white font-mono font-bold">22</strong>
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Attendance Records Table (Wireframe Layout) */}
-      <div className="bg-[#1A1A20] border border-[#2B2B38] rounded-2xl overflow-hidden shadow-sm">
+      {/* Attendance Table */}
+      <div className="bg-white dark:bg-[#16171E] border border-slate-200 dark:border-[#272834] rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#141418] border-b border-[#282834] text-slate-400 uppercase font-semibold text-[11px] tracking-wider">
+            <thead className="bg-slate-50 dark:bg-[#121318] text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#242632]">
               <tr>
-                {isAdmin && <th className="py-3.5 px-4">Employee</th>}
-                <th className="py-3.5 px-4">Date</th>
-                <th className="py-3.5 px-4">Check In</th>
-                <th className="py-3.5 px-4">Check Out</th>
-                <th className="py-3.5 px-4">Work Hours</th>
-                <th className="py-3.5 px-4">Extra Hours</th>
-                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3 px-4 font-bold">Employee</th>
+                <th className="py-3 px-4 font-bold">Date</th>
+                <th className="py-3 px-4 font-bold">Check In</th>
+                <th className="py-3 px-4 font-bold">Check Out</th>
+                <th className="py-3 px-4 font-bold">Work Hours</th>
+                <th className="py-3 px-4 font-bold">Extra Hours</th>
+                <th className="py-3 px-4 font-bold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#242430] text-slate-300">
-              {filteredRecords.length === 0 ? (
-                <tr>
-                  <td colSpan={isAdmin ? 7 : 6} className="py-8 text-center text-slate-400">
-                    No attendance records logged for this period.
+            <tbody className="divide-y divide-slate-100 dark:divide-[#20222C]">
+              {filteredRecords.map(record => (
+                <tr key={record.id} className="hover:bg-slate-50 dark:hover:bg-[#191A23] transition-colors">
+                  <td className="py-3.5 px-4">
+                    <div className="font-bold text-slate-900 dark:text-white">{record.employeeName}</div>
+                    <div className="text-[10px] text-slate-400 font-mono">{record.employeeId}</div>
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">{record.date}</td>
+                  <td className="py-3.5 px-4 font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                    {record.checkIn || '—'}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">
+                    {record.checkOut || '—'}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-slate-200">
+                    {record.workHours}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-slate-500">
+                    {record.extraHours}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${
+                        record.status === 'present'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40'
+                          : record.status === 'leave'
+                          ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-800/40'
+                          : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/40'
+                      }`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      {record.status}
+                    </span>
                   </td>
                 </tr>
-              ) : (
-                filteredRecords.map(rec => (
-                  <tr key={rec.id} className="hover:bg-[#1E1E26] transition-colors">
-                    {isAdmin && (
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-white">{rec.employeeName}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">{rec.employeeId}</div>
-                      </td>
-                    )}
-                    <td className="py-3 px-4 font-medium text-slate-200">{rec.date}</td>
-                    <td className="py-3 px-4 font-mono font-medium text-emerald-400">
-                      {rec.checkIn}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-medium text-slate-300">
-                      {rec.checkOut || '—'}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-200">
-                      {rec.workHours || '00:00'}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-400">
-                      {rec.extraHours || '00:00'}
-                    </td>
-                    <td className="py-3 px-4">
-                      {rec.status === 'present' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 text-[11px] font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Present
-                        </span>
-                      )}
-                      {rec.status === 'leave' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-950/60 text-sky-400 border border-sky-800/40 text-[11px] font-medium">
-                          <Plane className="w-3 h-3" />
-                          Leave
-                        </span>
-                      )}
-                      {rec.status === 'absent' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-400 border border-amber-800/40 text-[11px] font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          Absent
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
