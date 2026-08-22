@@ -108,7 +108,8 @@ export default function SignUpForm({ onToggleView }) {
             employee_name: formData.name,
             email: formData.email,
             phone: formData.phone,
-            password: formData.password // Storing generated password as requested
+            password: formData.password, // Storing generated password as requested
+            role: 'employee',
           }
         ]);
 
