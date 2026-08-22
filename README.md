@@ -39,8 +39,8 @@ Dayflow is a modern, responsive HRMS web application built for the **Odoo Hackat
   - **Professional Tax**: Statutory state deduction
 - Admins can recalculate and adjust wages directly with instant updates.
 
-### 6. Light & Dark Themes
-- Seamless light and dark mode switching with instant persistence to `localStorage`.
+### 6. Modern Clean Typography & Design
+- Designed with high-contrast, accessible enterprise software aesthetics.
 - Built with **Plus Jakarta Sans** for editorial clarity and **JetBrains Mono** for tabular numbers, timestamps, and currency amounts.
 
 ---
@@ -48,7 +48,7 @@ Dayflow is a modern, responsive HRMS web application built for the **Odoo Hackat
 ## 🛠️ Tech Stack
 
 - **Frontend**: React 18, TypeScript, Vite
-- **Styling**: Tailwind CSS (with custom design tokens and dark mode support)
+- **Styling**: Tailwind CSS (custom design tokens and hairline border system)
 - **Icons**: Lucide React
 - **Typography**: Plus Jakarta Sans, JetBrains Mono
 - **State Management**: React Context API with LocalStorage persistence
