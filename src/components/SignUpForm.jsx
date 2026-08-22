@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Eye, EyeOff, UploadCloud, RefreshCw } from 'lucide-react';
 import { generateEmployeeId, generateRandomPassword } from '../utils/idGenerator';
+import { supabase } from '../supabaseClient';
 
 export default function SignUpForm({ onToggleView }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,6 +18,22 @@ export default function SignUpForm({ onToggleView }) {
 
   const [generatedId, setGeneratedId] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+  
+  const [logoFile, setLogoFile] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setLogoFile(file);
+    }
+  };
 
   // Update generated ID preview when company or name changes
   useEffect(() => {
@@ -36,20 +53,86 @@ export default function SignUpForm({ onToggleView }) {
     setFormData({ ...formData, password: newPass, confirmPassword: newPass });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match");
+      setErrorMsg("Passwords do not match");
       return;
     }
     
-    // Final ID generation
-    const finalId = generateEmployeeId(formData.companyName, formData.name);
-    
-    console.log("Creating new employee:", { ...formData, loginId: finalId });
-    setSuccessMsg(`Employee Created Successfully! \nLogin ID: ${finalId}`);
-    
-    // Supabase insert will go here
+    setLoading(true);
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    try {
+      // 1. Check if employee already exists by email
+      const { data: existingEmployee, error: searchError } = await supabase
+        .from('employees')
+        .select('email')
+        .eq('email', formData.email)
+        .maybeSingle();
+        
+      if (existingEmployee) {
+        throw new Error("An employee with this email already exists. Cannot create duplicate.");
+      }
+
+      // 2. Get next serial number
+      const { count, error: countError } = await supabase
+        .from('employees')
+        .select('*', { count: 'exact', head: true });
+        
+      if (countError) throw countError;
+      
+      const serialNumber = (count || 0) + 1;
+      const finalId = generateEmployeeId(formData.companyName, formData.name, serialNumber);
+
+      // 3. Sign up user in Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (authError) throw authError;
+
+      const userId = authData.user?.id;
+      if (!userId) throw new Error("User creation failed, no ID returned.");
+
+      // 4. Insert into public.employees (Storing password as requested for verification)
+      const { error: dbError } = await supabase
+        .from('employees')
+        .insert([
+          {
+            id: userId,
+            login_id: finalId,
+            company_name: formData.companyName,
+            employee_name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            password: formData.password // Storing generated password as requested
+          }
+        ]);
+
+      if (dbError) throw dbError;
+      
+      console.log("Created new employee:", { ...formData, loginId: finalId });
+      setSuccessMsg(`Employee Created Successfully!\nLogin ID: ${finalId}\nPassword: ${formData.password}`);
+      
+      // Clear form except company name
+      setFormData({
+        ...formData,
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+        confirmPassword: ''
+      });
+
+    } catch (error) {
+      console.error(error);
+      setErrorMsg(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -58,6 +141,12 @@ export default function SignUpForm({ onToggleView }) {
         <h2 className="form-title">Onboard Employee</h2>
         <p className="form-subtitle">Add a new team member to the HRMS</p>
       </div>
+
+      {errorMsg && (
+        <div className="info-box" style={{ backgroundColor: '#FEF2F2', borderColor: '#FCA5A5', color: '#991B1B' }}>
+          {errorMsg}
+        </div>
+      )}
 
       {successMsg && (
         <div className="success-box" style={{ whiteSpace: 'pre-line' }}>
@@ -79,10 +168,28 @@ export default function SignUpForm({ onToggleView }) {
               onChange={handleChange}
               required
             />
-            <button type="button" className="btn-primary" style={{ width: 'auto', padding: '0.75rem' }} title="Upload Logo">
+            <input 
+              type="file" 
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/*"
+              style={{ display: 'none' }}
+            />
+            <button 
+              type="button" 
+              className="btn-primary" 
+              style={{ width: 'auto', padding: '0.75rem', backgroundColor: logoFile ? 'var(--success-color)' : '' }} 
+              title="Upload Logo"
+              onClick={handleUploadClick}
+            >
               <UploadCloud size={20} />
             </button>
           </div>
+          {logoFile && (
+            <div className="text-sm text-secondary" style={{ marginTop: '4px' }}>
+              Logo selected: {logoFile.name}
+            </div>
+          )}
         </div>
 
         <div className="input-group">
@@ -176,8 +283,8 @@ export default function SignUpForm({ onToggleView }) {
           </button>
         </div>
 
-        <button type="submit" className="btn-primary" style={{ backgroundColor: 'var(--primary-color)' }}>
-          Create Employee Account
+        <button type="submit" className="btn-primary" style={{ backgroundColor: 'var(--primary-color)' }} disabled={loading}>
+          {loading ? 'Creating Account...' : 'Create Employee Account'}
         </button>
       </form>
 

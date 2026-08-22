@@ -1,15 +1,51 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { supabase } from '../supabaseClient';
 
 export default function SignInForm({ onToggleView }) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Sign In Attempt:", { email, password });
-    // Supabase login will go here
+    setLoading(true);
+    setErrorMsg('');
+    
+    let loginEmail = email;
+
+    try {
+      // If user entered Login ID (no @ symbol), try to find the email
+      if (!email.includes('@')) {
+        const { data, error } = await supabase
+          .from('employees')
+          .select('email')
+          .eq('login_id', email)
+          .single();
+          
+        if (error || !data) {
+          throw new Error('Invalid Login ID or user not found.');
+        }
+        loginEmail = data.email;
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginEmail,
+        password: password,
+      });
+
+      if (error) throw error;
+      
+      alert('Successfully logged in!');
+      console.log('User data:', data);
+      
+    } catch (error) {
+      setErrorMsg(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +60,12 @@ export default function SignInForm({ onToggleView }) {
       </div>
 
       <form onSubmit={handleSubmit}>
+        {errorMsg && (
+          <div className="info-box" style={{ backgroundColor: '#FEF2F2', borderColor: '#FCA5A5', color: '#991B1B' }}>
+            {errorMsg}
+          </div>
+        )}
+
         <div className="input-group">
           <label className="input-label">Email Address / Login ID</label>
           <input 
@@ -33,6 +75,7 @@ export default function SignInForm({ onToggleView }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            disabled={loading}
           />
         </div>
 
@@ -45,11 +88,13 @@ export default function SignInForm({ onToggleView }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            disabled={loading}
           />
           <button 
             type="button" 
             className="input-icon password-toggle"
             onClick={() => setShowPassword(!showPassword)}
+            disabled={loading}
           >
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
@@ -63,8 +108,8 @@ export default function SignInForm({ onToggleView }) {
           <a href="#" className="text-primary text-sm">Forgot Password?</a>
         </div>
 
-        <button type="submit" className="btn-primary">
-          Login &rarr;
+        <button type="submit" className="btn-primary" disabled={loading}>
+          {loading ? 'Logging in...' : 'Login \u2192'}
         </button>
       </form>
 

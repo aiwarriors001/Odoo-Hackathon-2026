@@ -22,11 +22,7 @@ function App() {
           <p className="marketing-subtitle">
             Everything you need in an easily customizable dashboard to manage your employees efficiently.
           </p>
-          <div className="pagination-dots">
-            <div className="dot active"></div>
-            <div className="dot"></div>
-            <div className="dot"></div>
-          </div>
+        
         </div>
       </div>
 

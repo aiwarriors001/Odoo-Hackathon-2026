@@ -35,15 +35,14 @@ function getNameInitials(name) {
  * Generates the Employee ID based on the format:
  * [Company Initials][Name Initials][Year][Serial]
  */
-export function generateEmployeeId(companyName, employeeName) {
+export function generateEmployeeId(companyName, employeeName, serialNumber = 1) {
   const companyInit = getCompanyInitials(companyName);
   const nameInit = getNameInitials(employeeName);
   const year = new Date().getFullYear();
-  // Mock serial for now (e.g., 0001). When Supabase is connected, 
-  // this should be fetched from the database based on the latest entry for the year.
-  const serial = "0001"; 
+  // Format serial number to 4 digits (e.g. 1 -> '0001')
+  const serialStr = String(serialNumber).padStart(4, '0'); 
   
-  return `${companyInit}${nameInit}${year}${serial}`;
+  return `${companyInit}${nameInit}${year}${serialStr}`;
 }
 
 /**
