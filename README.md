@@ -1,298 +1,124 @@
-# 🏢 Dayflow — Human Resource Management System (HRMS)
+# Dayflow — Human Resource Management System
 
-<div align="center">
-
-![Dayflow Banner](https://img.shields.io/badge/Odoo%20Hackathon-2026-714B67?style=for-the-badge&logo=odoo&logoColor=white)
-![React](https://img.shields.io/badge/React-18.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
-
-<br/>
-
-**_Every workday, perfectly aligned._**  
-*A modern, high-performance Human Resource Management System engineered for seamless employee operations, real-time attendance tracking, leave approval workflows, and granular role-based access control.*
-
-[Key Features](#-key-features) • [System Architecture](#-system-architecture) • [Section 3.2 Dashboard Specification](#-section-32-dashboard-specification) • [UI/UX Wireframe Fidelity](#-uiux-wireframe-fidelity) • [Getting Started](#-getting-started) • [API & Data Models](#-data-models--contracts)
+Dayflow is a modern, responsive HRMS web application built for the **Odoo Hackathon 2026**. It simplifies daily workforce operations by bringing employee self-service, attendance tracking, leave requests, employee records, and payroll transparency into a unified, easy-to-use interface.
 
 ---
 
-</div>
+## ✨ Features Overview
 
-## 📌 Executive Summary
+### 1. Dual Role Dashboards
+- **Employee View**: Quick glance at today's check-in status, live shift timer, leave balances, recent activity alerts, and direct links to profile and salary details.
+- **HR Admin View**: Company-wide workforce health metrics (Total Staff, Present Today, On Leave, Absent), searchable employee directory with department & status filters, one-click employee switcher, and new employee onboarding.
 
-**Dayflow HRMS** is an enterprise-grade Human Resource Management System crafted for the **Odoo Hackathon 2026**. It streamlines critical workforce workflows—from secure authentication and employee self-service to administrative workforce management, dynamic employee switching, attendance check-in/out tracking, and instant leave approvals.
+### 2. Live Attendance Systray & Workday Timer
+- Quick punch in / punch out pill in the top navigation with running workday timer (`Since HH:MM AM`).
+- Real-time presence indicators on employee cards and tables:
+  - 🟢 **Present**: Actively on duty today
+  - ✈️ **On Leave**: Approved scheduled time off
+  - 🟡 **Absent**: Unscheduled / not checked in
+- Daily and historical attendance logs with date navigation controls (`Day View`).
 
-Designed with a **dark professional UI**, dense information hierarchy, and strict role-based access control (RBAC), Dayflow bridges the gap between employee usability and administrative oversight.
+### 3. Leave & Time-Off Management
+- **Employee Leave Application**: Apply for Paid Time Off (PTO), Sick Leave, or Unpaid Leave with automatic day count calculation and remaining balance checks.
+- **Admin Approval Queue**: Review pending requests, add decision notes/remarks, and instantly approve or reject time off with live notification updates.
 
----
+### 4. Employee Profile Dossier
+- Comprehensive employee dossier with contact information, department, reporting manager, and avatar editing.
+- **Tabbed Profile Sections**:
+  - **Resume**: Personal bio, skills tags, certifications, and workplace interests.
+  - **Private Info**: Permanent address, work location, joining date, bank details, and emergency contacts.
+  - **Salary Info**: Transparent compensation breakdown protected by Role-Based Access Control (RBAC).
 
-## 🚀 Key Features
+### 5. Formula-Based Salary Structure (RBAC Protected)
+- Automatic formula calculations based on monthly wage:
+  - **Basic Salary**: 50% of monthly CTC
+  - **House Rent Allowance (HRA)**: 50% of Basic Salary
+  - **Standard Allowance & Fixed Allowances**: Fixed & balancing components
+  - **Performance Bonus & LTA**: Variable & annual travel allowances
+  - **PF Contribution**: 12% statutory deduction on Basic Salary
+  - **Professional Tax**: Statutory state deduction
+- Admins can recalculate and adjust wages directly with instant updates.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                             DAYFLOW HRMS CORE                               │
-├──────────────────────┬──────────────────────┬───────────────────────────────┤
-│ 🔐 Authentication    │ 📊 Employee/Admin    │ ⏱️ Attendance & Leaves        │
-│ • Role-Based (Admin) │   Dashboards         │ • Check-In / Check-Out        │
-│ • Secure Credentials │ • Employee Switching │ • Live Status Indicators      │
-│ • Session Persistence│ • Quick Access Cards │ • 3-Tier Leave Workflows      │
-├──────────────────────┼──────────────────────┼───────────────────────────────┤
-│ 👤 Profile & Salary  │ 🛡️ Strict RBAC       │ 📱 Responsive & Accessible    │
-│ • Full Detail Views  │ • Permission Gates   │ • Desktop, Tablet & Mobile    │
-│ • Protected Payroll  │ • Data Isolation     │ • WCAG 2.1 Contrast & Labels  │
-│ • Wage Calculations  │ • Secure Routes      │ • Zero UI Glitches            │
-└──────────────────────┴──────────────────────┴───────────────────────────────┘
-```
-
-### 1. 🔐 Authentication & Authorization (Section 3.1)
-- **Role-Based Provisioning**: Differentiates between standard **Employees** and **Admin / HR Officers**.
-- **Sign In & Sign Up**: Input validation, password security criteria, and automated redirect to role-specific dashboard states.
-- **Session Protection**: Route guards preventing unauthorized URL traversal or privilege escalation.
-
-### 2. 📊 High-Precision Dashboard (Section 3.2 — Master Assignment)
-- **Employee View**:
-  - Instant Check-In / Check-Out widget with live elapsed workday timer.
-  - Quick-navigation cards: *My Profile*, *Attendance*, *Leave / Time Off*, *Salary*.
-  - Activity log: recent punch times, leave statuses, and administrative notifications.
-- **Admin / HR View**:
-  - Interactive **Employee Grid** with live search (filtering by Name, ID, Department, Role).
-  - One-click **Employee Switching** to inspect any team member's attendance, leave history, and profile without full-page refreshes.
-  - Real-time workforce presence counter (Present, Absent, On Leave).
-  - Quick-action **Leave Approvals Inbox** (Approve / Reject with remarks).
-
-### 3. ⏱️ Attendance Tracking (Section 3.4)
-- **Real-Time Punch**: Check IN `→` Active Workday `→` Check OUT with duplicate prevention.
-- **Status Indicators (Excalidraw Specification)**:
-  - 🟢 **Green Dot**: Present & on-duty.
-  - 🟡 **Yellow Dot**: Absent / Unscheduled time off.
-  - ✈️ **Blue Airplane**: Approved Leave / Holiday.
-  - 🟠 **Orange Dot**: Half-day shift.
-- **Data Isolation**: Employees only inspect their own attendance history; Admins view organizational records with filtering and date ranges.
-
-### 4. 🌴 Leave & Time-Off Management (Section 3.5)
-- **Leave Request Engine**: Select leave types (`Paid`, `Sick`, `Unpaid`), date ranges, and remarks.
-- **Approval Workflow**: Admins review pending requests in real-time, approve/reject with contextual notes, instantly updating the employee's quota and status.
-
-### 5. 💼 Profile & Payroll Visibility (Section 3.3 & 3.6)
-- **Rich Employee Dossier**: Job title, department, direct manager, contact email, phone, location, and documentation.
-- **Secure Salary Structure**:
-  - Read-only for authorized employees; strictly restricted from other peers.
-  - Breakdown includes: *Basic Salary, House Rent Allowance (HRA), Standard Allowance, Performance Bonus, LTA, Fixed Allowance, PF Contribution, Professional Tax, Net Monthly & CTC*.
+### 6. Light & Dark Themes
+- Seamless light and dark mode switching with instant persistence to `localStorage`.
+- Built with **Plus Jakarta Sans** for editorial clarity and **JetBrains Mono** for tabular numbers, timestamps, and currency amounts.
 
 ---
 
-## 🎨 UI/UX Wireframe Fidelity
+## 🛠️ Tech Stack
 
-The interface directly implements the **Odoo Hackathon Excalidraw Wireframe System**:
-
-```
-+----------------------------------------------------------------------------------------------------+
-|  [🏢 Dayflow]       Employees       Attendance       Time Off                     [(Avatar) John ▼] |
-+----------------------------------------------------------------------------------------------------+
-|                                                                                                    |
-|   ┌─ Employee Directory / Dashboard ────────────────────────────────────────────────────────────┐  |
-|   │ 🔍 [ Search employee by name, ID, department...                    ]   [ + Add Employee ]  │  |
-|   │                                                                                             │  |
-|   │  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐               │  |
-|   │  │ 🟢 (Avatar)          │  │ ✈️ (Avatar)          │  │ 🟡 (Avatar)          │               │  |
-|   │  │ Alex Morgan          │  │ Sarah Jenkins        │  │ Michael Chen         │               │  |
-|   │  │ Lead UI Designer     │  │ Frontend Dev         │  │ Backend Architect    │               │  |
-|   │  │ alex@dayflow.io      │  │ sarah@dayflow.io     │  │ michael@dayflow.io   │               │  |
-|   │  │ [ View Profile → ]   │  │ [ On Leave ]         │  │ [ Absent ]           │               │  |
-|   │  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘               │  |
-|   └─────────────────────────────────────────────────────────────────────────────────────────────┘  |
-+----------------------------------------------------------------------------------------------------+
-```
-
-### Design Principles
-- **Dark Professional Aesthetic**: `#121214` slate background with `#1E1E24` card surfaces and `#2D2D38` subtle borders.
-- **Compact Top Navigation**: Low-profile header preserving vertical real estate.
-- **Accessible Status Badges**: High-contrast indicators with textual labels and ARIA tooltips.
-- **Interactive Avatar Dropdown**: Smooth click-outside dismissal, keyboard-accessible navigation (`My Profile`, `Settings`, `Log Out`).
+- **Frontend**: React 18, TypeScript, Vite
+- **Styling**: Tailwind CSS (with custom design tokens and dark mode support)
+- **Icons**: Lucide React
+- **Typography**: Plus Jakarta Sans, JetBrains Mono
+- **State Management**: React Context API with LocalStorage persistence
 
 ---
 
-## 🏗️ System Architecture
+## 🚀 Quick Start
 
+### 1. Clone the repository
+```bash
+git clone https://github.com/aiwarriors001/Odoo-Hackathon-2026.git
+cd Odoo-Hackathon-2026
 ```
-dayflow-hrms/
-├── src/
-│   ├── assets/              # Branding, icons, logos, static SVGs
-│   ├── components/          # Reusable UI component library
-│   │   ├── common/          # Button, Badge, Modal, Card, Input, Tooltip
-│   │   ├── layout/          # Navbar, TopBar, Sidebar, Footer, UserMenu
-│   │   ├── dashboard/       # EmployeeCard, AttendanceWidget, QuickActions, ActivityFeed
-│   │   ├── attendance/      # AttendanceTable, PunchCard, StatusBadge
-│   │   ├── leave/           # LeaveRequestModal, LeaveApprovalCard, LeaveHistory
-│   │   └── profile/         # ProfileHeader, SalaryBreakdown, ResumeTab, PrivateInfo
-│   ├── context/             # React Context Providers (AuthContext, HRMSContext)
-│   ├── data/                # Initial seed data, wage constants, mock employees
-│   ├── hooks/               # Custom hooks (useAuth, useAttendance, useLeave, useDebounce)
-│   ├── services/            # API abstraction layer & localStorage persistence
-│   ├── types/               # TypeScript interfaces & domain models
-│   ├── utils/               # Date formatters, salary calculation formulas, validators
-│   ├── App.tsx              # Root component with routing and auth guards
-│   ├── main.tsx             # Application bootstrap
-│   └── index.css            # Tailwind directives & design system variables
-├── public/                  # Static assets & favicon
-├── package.json             # Project dependencies & build scripts
-├── tsconfig.json            # Strict TypeScript configuration
-├── vite.config.ts           # Vite build optimizer
-└── README.md                # Project documentation
+
+### 2. Install dependencies
+```bash
+npm install
+```
+
+### 3. Start development server
+```bash
+npm run dev
+```
+Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+### 4. Build for production
+```bash
+npm run build
 ```
 
 ---
 
-## 📋 Section 3.2 Dashboard Specification
+## 🧭 Testing & Evaluation Guide
 
-### 3.2.1 Employee Dashboard Flow
-1. **Landing**: Displays greeting, active role, today's date, and current attendance status.
-2. **Punch Control**:
-   - If not punched in: Big primary button `Check IN →`.
-   - When clicked: Timestamp recorded, status changes to 🟢 *Present*, live timer begins.
-   - If punched in: Button switches to `Check OUT →` showing active shift duration.
-3. **Quick Navigation**: One-click routing to *My Profile*, *Attendance Records*, *Apply Leave*.
-4. **Recent Activity**: Displays recent personal punches, leave approval notifications, and company alerts.
+You can easily explore all role-based features using the floating persona bar in the bottom right corner:
 
-### 3.2.2 Admin / HR Dashboard Flow
-1. **Workforce Overview**: Aggregate metrics (Total Staff, Present Today, On Leave, Absent).
-2. **Employee Grid**: Dense cards with avatar, name, title, department, email, and live status badge.
-3. **Search & Filter**: Real-time debounce query over employee name, designation, and department.
-4. **Employee Switching**: Clicking an employee card slides out / opens their comprehensive dossier without losing admin context.
-5. **Leave Approvals Panel**: Centralized queue showing pending time-off requests with instant `Approve` / `Reject` triggers.
-
----
-
-## 📊 Data Models & Contracts
-
-### Employee Interface
-```typescript
-export interface Employee {
-  id: string;
-  employeeId: string;
-  name: string;
-  email: string;
-  phone: string;
-  avatarUrl: string;
-  jobPosition: string;
-  department: 'Engineering' | 'Design' | 'HR' | 'Sales' | 'Marketing' | 'Operations';
-  manager: string;
-  location: string;
-  role: 'employee' | 'admin';
-  status: 'present' | 'absent' | 'leave' | 'half_day';
-  salary: {
-    monthlyWage: number;
-    yearlyWage: number;
-    basicSalary: number;
-    hra: number;
-    standardAllowance: number;
-    performanceBonus: number;
-    lta: number;
-    fixedAllowance: number;
-    pfContribution: number;
-    professionalTax: number;
-  };
-  joinedDate: string;
-}
-```
-
-### Attendance Record Interface
-```typescript
-export interface AttendanceRecord {
-  id: string;
-  employeeId: string;
-  date: string; // YYYY-MM-DD
-  checkIn: string; // ISO Timestamp / HH:mm:ss
-  checkOut?: string;
-  workingHours?: number;
-  status: 'present' | 'absent' | 'half_day' | 'leave';
-}
-```
-
-### Leave Request Interface
-```typescript
-export interface LeaveRequest {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  leaveType: 'Paid' | 'Sick' | 'Unpaid';
-  startDate: string;
-  endDate: string;
-  daysCount: number;
-  remarks: string;
-  status: 'pending' | 'approved' | 'rejected';
-  adminComments?: string;
-  appliedOn: string;
-}
-```
-
----
-
-## ⚡ Getting Started
-
-### Prerequisites
-- **Node.js**: `v18.0.0` or higher
-- **npm** or **pnpm** or **yarn**
-
-### Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/aiwarriors001/Odoo-Hackathon-2026.git
-   cd Odoo-Hackathon-2026
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   *The application will launch at `http://localhost:5173`.*
-
-4. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
-5. **Run preview**:
-   ```bash
-   npm run preview
-   ```
-
----
-
-## 🧪 Testing & Verification Matrix
-
-| Area | Test Description | Expected Result |
+| Persona | Role | What to Test |
 | :--- | :--- | :--- |
-| **Auth** | Sign in as regular employee | Lands on Employee Dashboard with punch controls & self-service data |
-| **Auth** | Sign in as HR / Admin | Lands on Admin Dashboard with Employee Directory & Approval queues |
-| **Attendance** | Click `Check IN →` | Status updates to 🟢 Present, timestamp stored, timer activates |
-| **Attendance** | Click `Check OUT →` | Checkout timestamp logged, working hours calculated, status saved |
-| **Search** | Filter employees by name/dept | Real-time card filtering with zero layout jitter |
-| **Switching** | Click any employee in Admin view | Inspects specific employee details in view mode seamlessly |
-| **Leave** | Submit leave request | Immediately appears in Admin Approval queue as `Pending` |
-| **Leave** | Admin clicks `Approve` | Request marked `Approved`, updates employee status to ✈️ Leave |
-| **Security** | Employee views peer salary | Blocked / Hidden by RBAC guard |
-| **Responsive**| View on Mobile (375px) / Tablet | Clean single/two-column stacking, collapsible menus, accessible touch targets |
+| **Sarah Jenkins** | Senior Frontend Engineer *(Employee)* | Punch In/Out from top systray, apply for leave, inspect personal attendance logs, view personal profile and salary breakdown. |
+| **Alex Rivera** | Head of HR *(HR Admin)* | Search and filter employees, add a new team member with `[ + NEW ]`, approve/reject pending leave requests in the inbox, switch employee context, adjust employee salary figures. |
 
 ---
 
-## 👥 Hackathon Team & Credits
+## 📁 Project Structure
 
-- **Event**: Odoo Hackathon 2026
+```
+├── src/
+│   ├── components/
+│   │   ├── attendance/       # Daily attendance tables and date navigators
+│   │   ├── dashboard/        # Employee & Admin dashboards, employee cards, activity feed
+│   │   ├── layout/           # Navbar, attendance systray, profile dropdown menu
+│   │   ├── leave/            # Leave application modal and admin approval inbox
+│   │   └── profile/          # Employee dossier tabs (Resume, Private Info, Salary)
+│   ├── context/              # AuthContext, HRMSContext, ThemeContext
+│   ├── data/                 # Initial mock employees, attendance logs, leave quotas
+│   ├── types/                # TypeScript data models and interfaces
+│   ├── utils/                # Salary computation formulas and date formatters
+│   ├── App.tsx               # Root component and role router
+│   ├── index.css             # Tailwind base styles and theme tokens
+│   └── main.tsx              # Application entry point
+├── package.json
+├── tailwind.config.js
+├── tsconfig.json
+└── vite.config.ts
+```
+
+---
+
+## 👥 Team
+
 - **Team**: **AI Warriors** (`aiwarriors001`)
-- **Module Assigned**: Section 3.2 — Full Dashboard Experience & Integrations
-- **Wireframe Reference**: [Excalidraw Wireframe Board](https://link.excalidraw.com/l/65VNwvy7c4X/58RLEJ4oOwh)
-
----
-
-<div align="center">
-  <sub>Built with ❤️ for Odoo Hackathon 2026. Dayflow HRMS — Every workday, perfectly aligned.</sub>
-</div>
+- **Hackathon**: Odoo Hackathon 2026
+- **License**: MIT
